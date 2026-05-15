@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyGlet | Full Documentation</title>
+    <style>
+        :root {
+            --primary-green: #82cc33;
+            --hover-green: #a3e635;
+            --bg-dark: #0f172a;
+            --sidebar-bg: #1e293b;
+            --code-bg: #000000;
+            --text-main: #f1f5f9;
+            --text-dim: #94a3b8;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+        }
+
+        /* Sidebar */
+        nav {
+            width: 280px;
+            background: var(--sidebar-bg);
+            height: 100vh;
+            position: fixed;
+            padding: 20px;
+            border-right: 2px solid var(--primary-green);
+            overflow-y: auto;
+        }
+
+        nav h1 {
+            color: var(--primary-green);
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        nav ul { list-style: none; padding: 0; }
+        nav li { margin: 15px 0; }
+        nav a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        nav a:hover { color: var(--primary-green); padding-left: 5px; }
+
+        /* Content */
+        main {
+            margin-left: 320px;
+            padding: 40px;
+            max-width: 1000px;
+        }
+
+        section {
+            margin-bottom: 60px;
+            scroll-margin-top: 40px;
+        }
+
+        h2 {
+            color: var(--primary-green);
+            font-size: 2rem;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+        }
+
+        h3 { color: var(--hover-green); margin-top: 30px; }
+
+        .code-block {
+            background: var(--code-bg);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-green);
+            font-family: 'Consolas', monospace;
+            color: #d1d5db;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+        }
+
+        th { color: var(--primary-green); }
+
+        .badge {
+            background: var(--primary-green);
+            color: black;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h1>Easy<span>Glet</span></h1>
+        <ul>
+            <li><a href="#window">1. Window Setup</a></li>
+            <li><a href="#drawing">2. Drawing & Shapes</a></li>
+            <li><a href="#sprites">3. Sprites & Animation</a></li>
+            <li><a href="#input">4. Input (Keys & Mouse)</a></li>
+            <li><a href="#gui">5. UI System (Buttons)</a></li>
+            <li><a href="#mixer">6. Sound & Music</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section id="window">
+            <h2>1. Window Management</h2>
+            <p>The core of your application. Handles screen creation and the main loop.</p>
+            <h3>Initialize Window</h3>
+            <div class="code-block">
+from Window.Window import Window
+
+game = Window()
+game.set_screen_size(800, 600, "My Game Title")
+window = game.Create_window()
+
+game.app_start() # Starts the game
+            </div>
+            <p>To <strong>increase size</strong>, simply change <code>800, 600</code> to your desired resolution (e.g., <code>1280, 720</code>).</p>
+        </section>
+
+        <section id="drawing">
+            <h2>2. Drawing & Shapes</h2>
+            <p>Create basic vector shapes directly on the screen.</p>
+            <div class="code-block">
+import Drawing.Draw as draw
+
+# Create: x, y, width, height, color (RGB)
+rect = draw.createRect(100, 100, 50, 50, (255, 0, 0))
+
+@window.event
+def on_draw():
+    window.clear()
+    draw.drawRect(rect) # Render the rectangle
+            </div>
+        </section>
+
+        <section id="sprites">
+            <h2>3. Sprites & Animation</h2>
+            <p>Loading images and moving them.</p>
+            <div class="code-block">
+from Drawing.Draw import DrawImage
+
+img_loader = DrawImage("player.png")
+texture = img_loader.load()
+sprite = img_loader.create_sprite(texture, x=200, y=200, scale=1)
+
+# Movement
+sprite.mv_x(speed=5, sprite=sprite) # Moves right
+sprite.mv_y(speed=-5, sprite=sprite) # Moves down
+            </div>
+        </section>
+
+        <section id="input">
+            <h2>4. Input System</h2>
+            <p>Capture user interactions from keyboard and mouse.</p>
+            <h3>Keyboard</h3>
+            <div class="code-block">
+from Input.keyboard import KeyBoard
+keyboard = KeyBoard(window)
+
+if keyboard.pressed("W"):
+    print("Moving Up")
+            </div>
+            <h3>Mouse Events</h3>
+            <div class="code-block">
+@window.event
+def on_mouse_press(x, y, button, modifiers):
+    print(f"Clicked at {x}, {y}")
+            </div>
+        </section>
+
+        <section id="gui">
+            <h2>5. UI System</h2>
+            <p>Interactive elements like buttons.</p>
+            <div class="code-block">
+from GUI.button import RectButton
+
+button = RectButton(x=300, y=250, width=200, height=50, text="PLAY")
+
+@window.event
+def on_mouse_motion(x, y, dx, dy):
+    button.hover(x, y) # Visual feedback on hover
+
+@window.event
+def on_mouse_press(x, y, button_type, modifiers):
+    if button.clicked(x, y):
+        print("Start Game!")
+            </div>
+        </section>
+
+        <section id="mixer">
+            <h2>6. Audio System</h2>
+            <p>Handling sounds and background music.</p>
+            <table>
+                <tr><th>Class</th><th>Usage</th></tr>
+                <tr><td><code>Sound</code></td><td>Short effects (jumps, shots)</td></tr>
+                <tr><td><code>music</code></td><td>Long tracks (background)</td></tr>
+            </table>
+            <div class="code-block">
+from Mixer.Music import music
+from Mixer.Sounds import Sound
+
+# Background Music
+bg_music = music()
+bg_music.play("theme.mp3")
+
+# Sound Effect
+hit = Sound()
+hit.play("hit.wav")
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>
